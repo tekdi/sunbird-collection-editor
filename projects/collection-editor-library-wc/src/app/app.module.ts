@@ -16,6 +16,7 @@ import { HeaderComponent } from '../../../collection-editor-library/src/lib/comp
 import { FancyTreeComponent } from '../../../collection-editor-library/src/lib/components/fancy-tree/fancy-tree.component';
 import { MetaFormComponent } from '../../../collection-editor-library/src/lib/components/meta-form/meta-form.component';
 import { ShellFieldComponent } from '../../../collection-editor-library/src/lib/components/shell-field/shell-field.component';
+import { ShellCreateComponent } from '../../../collection-editor-library/src/lib/components/shell-create/shell-create.component';
 import { LibraryComponent } from '../../../collection-editor-library/src/lib/components/library/library.component';
 import { LibraryFilterComponent } from '../../../collection-editor-library/src/lib/components/library-filter/library-filter.component';
 import { LibraryListComponent } from '../../../collection-editor-library/src/lib/components/library-list/library-list.component';
@@ -69,6 +70,7 @@ import { BrowserModule } from '@angular/platform-browser';
     FancyTreeComponent,
     MetaFormComponent,
     ShellFieldComponent,
+    ShellCreateComponent,
     LibraryComponent,
     LibraryFilterComponent,
     LibraryListComponent,

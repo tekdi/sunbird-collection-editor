@@ -4,6 +4,7 @@ import { Subject, Subscription, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import * as _ from 'lodash-es';
 import { ShellService } from '../../services/shell/shell.service';
+import { ToasterService } from '../../services/toaster/toaster.service';
 
 @Component({
   selector: 'lib-shell-field',
@@ -27,13 +28,17 @@ export class ShellFieldComponent implements OnInit, OnChanges, OnDestroy {
   public searchText = '';
   public isOpen = false;
   public isLoading = false;
+  public showCreate = false;
+  // shells created from this field in this session, flagged "New"
+  private newShellIds = new Set<string>();
   private searchInput$ = new Subject<string>();
   private page$ = new Subject<{ query: string, offset: number }>();
   private onComponentDestroy$ = new Subject<void>();
   private selectedShellSubscription: Subscription;
   private reposition = () => this.ngZone.run(() => this.updatePanelPosition());
 
-  constructor(private shellService: ShellService, private elementRef: ElementRef, private ngZone: NgZone) { }
+  constructor(private shellService: ShellService, private toasterService: ToasterService,
+              private elementRef: ElementRef, private ngZone: NgZone) { }
 
   ngOnInit() {
     // offset 0 replaces the list, any other offset appends; switchMap drops stale responses
@@ -169,6 +174,28 @@ export class ShellFieldComponent implements OnInit, OnChanges, OnDestroy {
     this.formControlRef.setValue(shell.identifier);
     this.formControlRef.markAsDirty();
     this.close();
+  }
+
+  openCreate() {
+    if (this.disabled) {
+      return;
+    }
+    this.close();
+    this.showCreate = true;
+  }
+
+  // search is indexed asynchronously, so the new shell is added to the list locally and selected right away
+  onShellCreated(shell: any) {
+    this.showCreate = false;
+    this.newShellIds.add(shell.identifier);
+    this.shells = [shell, ..._.reject(this.shells, { identifier: shell.identifier })];
+    this.totalCount = this.totalCount + 1;
+    this.selectShell(shell);
+    this.toasterService.success(`Shell "${shell.name}" created and selected`);
+  }
+
+  isNewShell(shell: any): boolean {
+    return !!shell && this.newShellIds.has(shell.identifier);
   }
 
   clearSelection(event: Event) {

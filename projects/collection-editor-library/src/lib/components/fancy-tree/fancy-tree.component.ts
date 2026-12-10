@@ -285,6 +285,11 @@ export class FancyTreeComponent implements OnInit, AfterViewInit, OnDestroy {
                     // Don't allow dropping *over* a node (would create a child)
                     return ["before", "after"];
           */
+          // A content (non-folder) node cannot hold children: units and contents
+          // may only be placed before/after it, never inside it.
+          if (node && node.folder === false) {
+            return ['before', 'after'];
+          }
           return true;
         },
         dragDrop: (node, data) => {
@@ -456,6 +461,12 @@ export class FancyTreeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   dropNode(targetNode, currentNode) {
+
+    // Nothing (unit or content) may be dropped inside a content node.
+    if (targetNode.folder === false && currentNode.hitMode === 'over') {
+      this.toasterService.warning(`${currentNode.otherNode.title} cannot be added to ${targetNode.title}`);
+      return false;
+    }
 
     let dropAllowed;
     dropAllowed = true;

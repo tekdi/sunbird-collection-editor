@@ -490,6 +490,29 @@ describe('FancyTreeComponent', () => {
     expect(result).toBeTruthy();
   });
 
+  it ('#dropNode() should not allow a unit to be dropped inside a content', () => {
+    component.config = editorConfig.config;
+    const toasterService = TestBed.inject(ToasterService);
+    spyOn(toasterService, 'warning').and.callThrough();
+    const moveTo = jasmine.createSpy('moveTo');
+    const targetNode = { folder: false, title: 'Resource', getLevel: () => 3 };
+    const contentNode: any = { hitMode: 'over', otherNode: { folder: true, title: 'Unit', data: { id: 'unit1' }, getLevel: () => 2, moveTo } };
+    const result = component.dropNode(targetNode, contentNode);
+    expect(result).toBeFalsy();
+    expect(moveTo).not.toHaveBeenCalled();
+    expect(toasterService.warning).toHaveBeenCalled();
+  });
+
+  it ('#dropNode() should not allow a content to be dropped inside another content', () => {
+    component.config = editorConfig.config;
+    const moveTo = jasmine.createSpy('moveTo');
+    const targetNode = { folder: false, title: 'Resource', getLevel: () => 3 };
+    const contentNode: any = { hitMode: 'over', otherNode: { folder: false, title: 'Res2', data: { id: 'res2' }, getLevel: () => 3, moveTo } };
+    const result = component.dropNode(targetNode, contentNode);
+    expect(result).toBeFalsy();
+    expect(moveTo).not.toHaveBeenCalled();
+  });
+
   it ('#dropNotAllowed() should throw warning message', () => {
     const toasterService = TestBed.inject(ToasterService);
     spyOn(toasterService, 'warning').and.callThrough();
